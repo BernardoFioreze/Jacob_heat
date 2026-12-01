@@ -1,0 +1,37 @@
+=== Ambiente ===
+Data      : 2026-11-26 10:01:46
+Job       : 47521
+Nós       : atlantica[03-06] (4)
+CPU       : Intel(R) Xeon(R) CPU           E5520  @ 2.27GHz
+Núcleos   : 8 físicos por nó, 8 processos por nó, ligação por cores
+Compilador: g++ (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0
+MPI       : mpirun (Open MPI) 4.1.1
+Commit    : d0a81f6
+Parâmetros: P=32 N=1024 tol=1e-6 repetições=1 a 1
+
+=== Compilação ===
+mpicxx -O3 -march=native -std=c++17 -Wall -Wextra -o build/47521/heat_mpi heat_mpi.cpp vtkWriter.cpp
+
+Lançador  : srun --ntasks=32 --cpu-bind=cores --distribution=block:cyclic
+
+=== Repetição 1 (P=32) ===
+N               : 1024
+Processos       : 32
+Tolerância      : 1e-06
+Iterações       : 2449575
+Resíduo final   : 9.9999944946e-07
+Soma de T       : 167156330.0959675014
+Convergiu       : sim
+Tempo init  (s) : 0.004418
+Tempo laço  (s) : 3633.676040
+Tempo saída (s) : 0.091613
+Tempo total (s) : 3633.772071
+Fração fora do laço: 0.000026
+Fases (s), entre os processos: mín méd máx
+Cálculo     (s) : 374.019566 619.765695 903.208616
+Verificação (s) : 71.393390 2622.817196 2992.687647
+Troca       (s) : 105.940914 390.865748 3174.192175
+Espera verif.   (s) : 2551.423806
+Espera troca    (s) : 284.924833
+RESULTADO P=32 rep=1 N=1024 tol=1e-06 iteracoes=2449575 soma=167156330.0959675014 convergiu=sim equivalente=sim soma_igual=sim laco_s=3633.676040 total_s=3633.772071 fracao_seq=0.000026 calc_s=619.765695 verif_s=2622.817196 troca_s=390.865748 espera_verif_s=2551.423806 espera_troca_s=284.924833
+

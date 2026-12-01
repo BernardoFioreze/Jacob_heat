@@ -1,0 +1,161 @@
+=== Ambiente ===
+Data      : 2026-11-26 18:15:48
+Job       : 47705
+Nós       : atlantica[03-06]
+MPI       : mpirun (Open MPI) 4.1.1
+Commit    : 2f1ea9a
+
+Endereço de cada nó pelo nome:
+fe80::221:9bff:fe94:77d2 atlantica03
+fe80::221:9bff:fe94:77d4 atlantica03
+fe80::221:9bff:fe94:77d6 atlantica03
+fe80::221:9bff:fe94:77d8 atlantica03
+172.16.2.4      atlantica04.lad.pucrs.br
+172.16.2.5      atlantica05.lad.pucrs.br
+172.16.2.6      atlantica06.lad.pucrs.br
+
+Placas de rede em atlantica03:
+eno1             UP             172.16.2.3/16 fe80::221:9bff:fe94:77d2/64 
+eno2             UP             172.17.2.3/16 172.18.2.3/16 172.19.2.3/16 172.20.2.3/16 fe80::221:9bff:fe94:77d4/64 
+eno3             UP             192.168.2.3/24 fe80::221:9bff:fe94:77d6/64 
+eno4             UP             192.168.20.3/24 fe80::221:9bff:fe94:77d8/64 
+  eno1: 1000 Mb/s
+  eno2: 1000 Mb/s
+  eno3: 1000 Mb/s
+  eno4: 1000 Mb/s
+
+=== Compilação ===
+ok
+
+=== 1. Ping-pong no mesmo nó (memória compartilhada) ===
+Processo 0 em atlantica04, processo 1 em atlantica04 (mesmo nó)
+     bytes     ida (us)           MB/s           Mb/s
+         8          0.5           16.4          131.0
+        64          0.6          110.0          879.9
+       512          0.9          546.4         4371.0
+      1024          1.1          926.1         7408.9
+      4096          4.9          835.5         6683.8
+      8192          6.3         1296.1        10368.7   <- linha de borda do solver (N=1024)
+     32768         14.4         2269.5        18155.8
+    131072         48.5         2701.2        21609.3
+    524288        181.2         2892.7        23141.9
+   1048576        353.3         2967.8        23742.2
+   4194304       1353.8         3098.3        24786.3
+
+=== 2. Ping-pong entre dois nós ===
+--- Placa: todas
+Processo 0 em atlantica04, processo 1 em atlantica05 (nós diferentes)
+     bytes     ida (us)           MB/s           Mb/s
+         8         89.0            0.1            0.7
+        64         88.3            0.7            5.8
+       512         94.2            5.4           43.5
+      1024        102.9           10.0           79.6
+      4096        146.9           27.9          223.0
+      8192        199.1           41.1          329.1   <- linha de borda do solver (N=1024)
+     32768        427.6           76.6          613.1
+    131072        945.6          138.6         1109.0
+    524288       1561.9          335.7         2685.3
+   1048576       2823.9          371.3         2970.6
+   4194304      10383.7          403.9         3231.5
+
+--- Placa: eno1
+Processo 0 em atlantica04, processo 1 em atlantica05 (nós diferentes)
+     bytes     ida (us)           MB/s           Mb/s
+         8         83.8            0.1            0.8
+        64         85.8            0.7            6.0
+       512         97.4            5.3           42.1
+      1024        107.7            9.5           76.1
+      4096        114.9           35.6          285.2
+      8192        196.7           41.7          333.3   <- linha de borda do solver (N=1024)
+     32768        426.2           76.9          615.1
+    131072       1368.7           95.8          766.1
+    524288       4751.5          110.3          882.7
+   1048576       9179.8          114.2          913.8
+   4194304      35942.4          116.7          933.6
+
+--- Placa: eno2
+srun: got SIGCONT
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-atlantica04: error: *** STEP 47705.3 ON atlantica04 CANCELLED AT 2026-11-26T18:18:13 ***
+srun: error: atlantica05: task 1: Killed
+srun: error: atlantica04: task 0: Killed
+
+--- Placa: eno3
+srun: got SIGCONT
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-atlantica04: error: *** STEP 47705.4 ON atlantica04 CANCELLED AT 2026-11-26T18:20:13 ***
+srun: error: atlantica05: task 1: Killed
+srun: error: atlantica04: task 0: Killed
+
+--- Placa: eno4
+Processo 0 em atlantica04, processo 1 em atlantica05 (nós diferentes)
+     bytes     ida (us)           MB/s           Mb/s
+         8         70.9            0.1            0.9
+        64         71.3            0.9            7.2
+       512         72.2            7.1           56.7
+      1024         93.6           10.9           87.5
+      4096        120.8           33.9          271.2
+      8192        142.2           57.6          461.0   <- linha de borda do solver (N=1024)
+     32768        393.8           83.2          665.7
+    131072       1329.8           98.6          788.5
+    524288       4669.2          112.3          898.3
+   1048576       9124.0          114.9          919.4
+   4194304      35854.2          117.0          935.9
+
+=== 3. Solver com P=32 em 4 nós, 20000 iterações ===
+--- Placa: todas
+Tempo laço  (s) : 29.768703
+Cálculo     (s) : 3.216686 5.003736 6.274353
+Verificação (s) : 0.601245 21.651417 24.594888
+Troca       (s) : 0.839457 3.111191 25.944333
+Espera verif.   (s) : 21.050171
+Espera troca    (s) : 2.271734
+
+--- Placa: eno1
+Tempo laço  (s) : 13.458068
+Cálculo     (s) : 3.235599 4.902054 7.066857
+Verificação (s) : 2.670293 6.392468 8.230194
+Troca       (s) : 0.754417 2.161496 7.004507
+Espera verif.   (s) : 3.722175
+Espera troca    (s) : 1.407078
+
+--- Placa: eno2
+Tempo laço  (s) : 37.612348
+Cálculo     (s) : 3.010361 5.471766 7.888333
+Verificação (s) : 0.793522 28.250469 31.864989
+Troca       (s) : 0.771424 3.887781 33.380940
+Espera verif.   (s) : 27.456946
+Espera troca    (s) : 3.116358
+
+--- Placa: eno3
+Tempo laço  (s) : 13.600884
+Cálculo     (s) : 3.318809 5.007170 6.928425
+Verificação (s) : 2.199617 6.457214 8.260820
+Troca       (s) : 1.016304 2.134457 6.993170
+Espera verif.   (s) : 4.257597
+Espera troca    (s) : 1.118153
+
+--- Placa: eno4
+Tempo laço  (s) : 37.520273
+Cálculo     (s) : 3.044562 5.123346 8.254324
+Verificação (s) : 0.801973 28.557505 32.248260
+Troca       (s) : 0.774819 3.836926 33.314495
+Espera verif.   (s) : 27.755532
+Espera troca    (s) : 3.062107
+
+=== Resumo ===
+PINGPONG mesmo_no 8KB: ida_us=6.32 MBps=1296.1 Mbps=10368.7 | 4MB: ida_us=1353.75 MBps=3098.3 Mbps=24786.3
+PINGPONG placa=todas 8KB: ida_us=199.12 MBps=41.1 Mbps=329.1 | 4MB: ida_us=10383.68 MBps=403.9 Mbps=3231.5
+PINGPONG placa=eno1 8KB: ida_us=196.66 MBps=41.7 Mbps=333.3 | 4MB: ida_us=35942.38 MBps=116.7 Mbps=933.6
+PINGPONG placa=eno2 falhou (erro ou mais de 120 s)
+PINGPONG placa=eno3 falhou (erro ou mais de 120 s)
+PINGPONG placa=eno4 8KB: ida_us=142.15 MBps=57.6 Mbps=461.0 | 4MB: ida_us=35854.20 MBps=117.0 Mbps=935.9
+SOLVER placa=todas laco_s=29.768703 us_por_iteracao=1488.4
+SOLVER placa=eno1 laco_s=13.458068 us_por_iteracao=672.9
+SOLVER placa=eno2 laco_s=37.612348 us_por_iteracao=1880.6
+SOLVER placa=eno3 laco_s=13.600884 us_por_iteracao=680.0
+SOLVER placa=eno4 laco_s=37.520273 us_por_iteracao=1876.0
+
+Referências:
+  - 8 KB a 1 Gb/s levam cerca de 66 us só de transmissão; a 100 Mb/s, 655 us.
+  - No job 47521 (todas as placas), uma iteração do solver levou 1483.4 us.

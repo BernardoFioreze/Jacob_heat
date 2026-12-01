@@ -1,0 +1,113 @@
+=== Ambiente ===
+Data      : 2026-11-27 19:29:17
+Job       : 47745
+Nós       : atlantica03 (1)
+CPU       : Intel(R) Xeon(R) CPU           E5520  @ 2.27GHz
+Núcleos   : 8 físicos por nó, 4 processos por nó, ligação por cores
+Compilador: g++ (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0
+MPI       : mpirun (Open MPI) 4.1.1
+Rede MPI  : eno1
+Commit    : 740cca6
+Parâmetros: P=4 N=1024 tol=1e-6 repetições=1 a 4
+
+=== Compilação ===
+mpicxx -O3 -march=native -std=c++17 -Wall -Wextra -o build/47745/heat_mpi heat_mpi.cpp vtkWriter.cpp
+heat_mpi.cpp: In function ‘int main(int, char**)’:
+heat_mpi.cpp:323:46: warning: ‘%s’ directive output may be truncated writing up to 255 bytes into a region of size 64 [-Wformat-truncation=]
+  323 |     std::snprintf(me.host, sizeof(me.host), "%s", name);
+      |                                              ^~   ~~~~
+In file included from /usr/include/stdio.h:867,
+                 from /usr/include/c++/9/cstdio:42,
+                 from heat_mpi.cpp:27:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:67:35: note: ‘__builtin_snprintf’ output between 1 and 256 bytes into a destination of size 64
+   67 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   68 |        __bos (__s), __fmt, __va_arg_pack ());
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Lançador  : srun --ntasks=4 --cpu-bind=cores --distribution=block:cyclic
+
+=== Repetição 1 (P=4) ===
+N               : 1024
+Processos       : 4
+Tolerância      : 1e-06
+Iterações       : 2449575
+Resíduo final   : 9.9999944946e-07
+Soma de T       : 167156330.0959675014
+Convergiu       : sim
+Tempo init  (s) : 0.025893
+Tempo laço  (s) : 10226.610909
+Tempo saída (s) : 0.009774
+Tempo total (s) : 10226.646576
+Fração fora do laço: 0.000003
+Fases (s), entre os processos: mín méd máx
+Cálculo     (s) : 10000.098431 10027.067740 10055.035100
+Verificação (s) : 75.914064 94.226910 109.211997
+Troca       (s) : 92.359190 104.978680 117.030609
+Espera verif.   (s) : 18.312846
+Espera troca    (s) : 12.619490
+RESULTADO P=4 rep=1 N=1024 tol=1e-06 iteracoes=2449575 soma=167156330.0959675014 convergiu=sim equivalente=sim soma_igual=sim laco_s=10226.610909 total_s=10226.646576 fracao_seq=0.000003 calc_s=10027.067740 verif_s=94.226910 troca_s=104.978680 espera_verif_s=18.312846 espera_troca_s=12.619490
+
+=== Repetição 2 (P=4) ===
+N               : 1024
+Processos       : 4
+Tolerância      : 1e-06
+Iterações       : 2449575
+Resíduo final   : 9.9999944946e-07
+Soma de T       : 167156330.0959675014
+Convergiu       : sim
+Tempo init  (s) : 0.025882
+Tempo laço  (s) : 10223.711668
+Tempo saída (s) : 0.009929
+Tempo total (s) : 10223.747479
+Fração fora do laço: 0.000004
+Fases (s), entre os processos: mín méd máx
+Cálculo     (s) : 10004.181348 10034.762437 10063.466606
+Verificação (s) : 67.021855 84.546093 102.438959
+Troca       (s) : 91.433955 104.059999 116.838238
+Espera verif.   (s) : 17.524238
+Espera troca    (s) : 12.626045
+RESULTADO P=4 rep=2 N=1024 tol=1e-06 iteracoes=2449575 soma=167156330.0959675014 convergiu=sim equivalente=sim soma_igual=sim laco_s=10223.711668 total_s=10223.747479 fracao_seq=0.000004 calc_s=10034.762437 verif_s=84.546093 troca_s=104.059999 espera_verif_s=17.524238 espera_troca_s=12.626045
+
+=== Repetição 3 (P=4) ===
+N               : 1024
+Processos       : 4
+Tolerância      : 1e-06
+Iterações       : 2449575
+Resíduo final   : 9.9999944946e-07
+Soma de T       : 167156330.0959675014
+Convergiu       : sim
+Tempo init  (s) : 0.026667
+Tempo laço  (s) : 10228.327819
+Tempo saída (s) : 0.009781
+Tempo total (s) : 10228.364267
+Fração fora do laço: 0.000004
+Fases (s), entre os processos: mín méd máx
+Cálculo     (s) : 10014.866038 10040.966404 10064.795737
+Verificação (s) : 69.732850 81.841525 96.945288
+Troca       (s) : 93.370992 105.184763 116.254007
+Espera verif.   (s) : 12.108675
+Espera troca    (s) : 11.813771
+RESULTADO P=4 rep=3 N=1024 tol=1e-06 iteracoes=2449575 soma=167156330.0959675014 convergiu=sim equivalente=sim soma_igual=sim laco_s=10228.327819 total_s=10228.364267 fracao_seq=0.000004 calc_s=10040.966404 verif_s=81.841525 troca_s=105.184763 espera_verif_s=12.108675 espera_troca_s=11.813771
+
+=== Repetição 4 (P=4) ===
+N               : 1024
+Processos       : 4
+Tolerância      : 1e-06
+Iterações       : 2449575
+Resíduo final   : 9.9999944946e-07
+Soma de T       : 167156330.0959675014
+Convergiu       : sim
+Tempo init  (s) : 0.025867
+Tempo laço  (s) : 10208.586012
+Tempo saída (s) : 0.009805
+Tempo total (s) : 10208.621683
+Fração fora do laço: 0.000003
+Fases (s), entre os processos: mín méd máx
+Cálculo     (s) : 9996.910556 10015.345416 10047.412864
+Verificação (s) : 66.604509 87.253422 107.359983
+Troca       (s) : 93.694771 105.646763 117.771111
+Espera verif.   (s) : 20.648912
+Espera troca    (s) : 11.951991
+RESULTADO P=4 rep=4 N=1024 tol=1e-06 iteracoes=2449575 soma=167156330.0959675014 convergiu=sim equivalente=sim soma_igual=sim laco_s=10208.586012 total_s=10208.621683 fracao_seq=0.000003 calc_s=10015.345416 verif_s=87.253422 troca_s=105.646763 espera_verif_s=20.648912 espera_troca_s=11.951991
+

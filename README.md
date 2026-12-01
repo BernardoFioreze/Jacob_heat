@@ -221,15 +221,47 @@ ESCALA P=32 us_por_iteracao=... repeticao_min=... speedup=... eficiencia=...
 
 Com essas estimativas, dá para conferir se a divisão das repetições em jobs cabe nos limites do cluster.
 
+### Resultados
+
+`N = 1024`, `tol = 1e-6`, com a troca por `MPI_Isend`/`MPI_Irecv` e a placa `eno1`. Todas as repetições deram as mesmas 2 449 575 iterações do T1 e a mesma soma de T, dígito por dígito. Speed-up = T1 / Tp, com T1 = 16 515,47 s; eficiência = speed-up / P. Fases: média entre os processos e entre as repetições.
+
+| P | Nós | Repetições | Laço (s), média ± desvio | Speed-up | Eficiência | Cálculo (s) | Verificação (s) | Troca (s) | Saídas |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | atlantica01 | 1 | 16 515,5 | 1,00 | 1,00 | — | — | — | [47421](saidas/heat-seq-47421.out) |
+| 2 | atlantica01 | 8 | 8417,3 ± 15,3 | 1,96 | 0,98 | 8267 | 63 | 86 | [47744](saidas/heat-p2-47744.out), [47896](saidas/heat-p2-47896.out) |
+| 4 | atlantica01 | 8 | 7185,8 ± 8,7 | 2,30 | 0,57 | 7013 | 74 | 98 | [48711](saidas/heat-p4-48711.out), [48710](saidas/heat-p4-48710.out) |
+| 8 | atlantica01 | 4 | 6549,4 ± 2,6 | 2,52 | 0,31 | 6355 | 78 | 117 | [48227](saidas/heat-p8-48227.out) |
+| 16 | 2 | 8 | 5433,6 ± 34,6 | 3,04 | 0,19 | 4793 | 447 | 193 | [47718](saidas/heat-p16-47718.out), [47719](saidas/heat-p16-47719.out) |
+| 32 | 4 | 8 | 1534,4 ± 56,9 | 10,76 | 0,34 | 682 | 646 | 206 | [47708](saidas/heat-p32-47708.out), [47716](saidas/heat-p32-47716.out) |
+| 64 | 4 (HT) | 8 | 1849,9 ± 112,6 | 8,93 | 0,14 | 718 | 881 | 250 | [47709](saidas/heat-p64-47709.out), [47717](saidas/heat-p64-47717.out) |
+
+- **Até 8 processos (1 nó)**, quase todo o tempo é cálculo, e o ganho diminui a cada P: o solver é limitado pela banda de memória do nó, que os processos dividem. Com P = 2, um processo em cada soquete usa os dois controladores de memória, e o speed-up chega a 1,96.
+- **Com 16 e 32 processos**, cada nó novo traz mais banda de memória. Com P = 32, cada processo fica com 32 linhas, os dados dos 4 processos de cada soquete (uns 7 MB) cabem na cache L3, e o speed-up dá um salto. A comunicação (verificação e troca) passa a pesar tanto quanto o cálculo.
+- **Com 64 processos**, os dois processos de cada núcleo (HT) dividem as mesmas unidades e a mesma cache, e a soma global passa por mais processos: o tempo piora em relação a P = 32.
+
+Os jobs de 1 nó foram medidos no atlantica01, o mesmo nó do T1 (ver a próxima seção). As repetições 5 a 8 do P = 8 caíram no atlantica04 e ficaram fora da média ([48228](saidas/heat-p8-48228.out)), assim como as primeiras do P = 4, no atlantica03 e no atlantica07 ([47745](saidas/heat-p4-47745.out), [47897](saidas/heat-p4-47897.out)).
+
 ### Memória dos nós
 
-O mesmo código foi de 40 % a 67 % mais lento em alguns nós (atlantica03, 04 e 07) do que no atlantica01, onde rodou o T1, e nesses nós o tempo por iteração não cai de P = 2 para P = 8. O `memoria.sbatch` compara a memória dos nós escolhidos:
+Num código limitado pela memória, como este, o nó em que o job cai faz diferença. Os nós do Atlântica têm a mesma memória declarada (16 GB, 2 pentes de 4 GB em cada soquete), mas não a mesma banda. O `memoria.sbatch` mede isso em poucos minutos, nos nós escolhidos:
 
 ```bash
 sbatch -w atlantica01,atlantica04 memoria.sbatch
 ```
 
-Para cada nó, mostra a memória de cada soquete (`numactl -H`) e os pentes de cada controlador (EDAC, quando disponível), mede a banda de memória com o `memoria.cpp` (cópia e triad, no estilo do STREAM, com 1 processo em cada soquete e com 2, 4 e 8 processos) e roda o solver por 5000 iterações com P = 2 e P = 8. O resumo traz linhas `BANDA` e `SOLVER` de cada nó.
+Para cada nó, mostra a memória de cada soquete e os pentes de cada controlador, mede a banda com o `memoria.cpp` (cópia e triad, no estilo do STREAM) com 1, 2, 4 e 8 processos, e roda o solver por 5000 iterações com P = 2 e P = 8:
+
+| | atlantica01 | atlantica04 |
+|---|---|---|
+| Banda, 1 processo (triad) | 7,7 GB/s | 5,3 GB/s |
+| Banda máxima do nó (triad) | 17,6 GB/s | 10,6 GB/s |
+| Solver, P = 8 (por iteração) | 2677 µs | 4389 µs |
+
+A razão entre as bandas máximas (1,66) é praticamente a razão entre os tempos do solver (1,64). No atlantica04, um processo por soquete já esgota a banda, e o tempo não cai de P = 2 para P = 8. A diferença deve vir da configuração da BIOS (no atlantica04, o Linux nem controla a frequência do processador), que só o administrador consegue ver.
+
+Na prática, isso serve para dois cuidados:
+- **comparar no mesmo nó:** para medir speed-up com jobs de 1 nó, fixe o nó do T1 com `-w` (por exemplo, `sbatch -w atlantica01 ...`);
+- **escolher nós:** antes de uma bateria longa, o `memoria.sbatch` mostra em minutos quais nós têm mais banda.
 
 Variáveis opcionais: `MPI_SRC` (fontes, padrão `heat_mpi.cpp vtkWriter.cpp`), `MPICXX`, `LAUNCHER` e `BTL_IF`. Se o MPI do Atlântica não funcionar com `srun`, use `LAUNCHER=mpirun`:
 
