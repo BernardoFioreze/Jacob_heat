@@ -221,6 +221,16 @@ ESCALA P=32 us_por_iteracao=... repeticao_min=... speedup=... eficiencia=...
 
 Com essas estimativas, dá para conferir se a divisão das repetições em jobs cabe nos limites do cluster.
 
+### Memória dos nós
+
+O mesmo código foi de 40 % a 67 % mais lento em alguns nós (atlantica03, 04 e 07) do que no atlantica01, onde rodou o T1, e nesses nós o tempo por iteração não cai de P = 2 para P = 8. O `memoria.sbatch` compara a memória dos nós escolhidos:
+
+```bash
+sbatch -w atlantica01,atlantica04 memoria.sbatch
+```
+
+Para cada nó, mostra a memória de cada soquete (`numactl -H`) e os pentes de cada controlador (EDAC, quando disponível), mede a banda de memória com o `memoria.cpp` (cópia e triad, no estilo do STREAM, com 1 processo em cada soquete e com 2, 4 e 8 processos) e roda o solver por 5000 iterações com P = 2 e P = 8. O resumo traz linhas `BANDA` e `SOLVER` de cada nó.
+
 Variáveis opcionais: `MPI_SRC` (fontes, padrão `heat_mpi.cpp vtkWriter.cpp`), `MPICXX`, `LAUNCHER` e `BTL_IF`. Se o MPI do Atlântica não funcionar com `srun`, use `LAUNCHER=mpirun`:
 
 ```bash
